@@ -5,251 +5,206 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>合唱指示ボード</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="合唱指示">
 <meta name="theme-color" content="#f6f4ef">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
 :root {
-  --bg: #f6f4ef;
-  --panel: #ffffff;
-  --ink: #1d1b18;
-  --muted: #6b665d;
-  --line: #ddd8cc;
-  --chip: #efece4;
-  --accent: #2f5d8a;
-  --accent-ink: #ffffff;
-  --sel: #2f5d8a;
-  --sel-ink: #ffffff;
-  --quick: #8a3b2f;
+  --bg: #f6f4ef; --panel: #ffffff; --ink: #1d1b18; --muted: #6b665d; --line: #ddd8cc;
+  --chip: #efece4; --accent: #2f5d8a; --accent-ink: #fff; --part: #e4ecf4; --mark: #f3e9dc;
   --danger: #a33;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #161514;
-    --panel: #22201e;
-    --ink: #f1eee8;
-    --muted: #a29c91;
-    --line: #3a3732;
-    --chip: #2e2b28;
-    --accent: #6c9fd1;
-    --accent-ink: #0d1520;
-    --sel: #6c9fd1;
-    --sel-ink: #0d1520;
-    --quick: #d9826f;
+    --bg: #161514; --panel: #22201e; --ink: #f1eee8; --muted: #a29c91; --line: #3a3732;
+    --chip: #2e2b28; --accent: #6c9fd1; --accent-ink: #0d1520; --part: #24303c; --mark: #3a3128;
     --danger: #e07070;
   }
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; }
 body {
-  background: var(--bg);
-  color: var(--ink);
-  font-family: -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
-  -webkit-user-select: none; user-select: none;
-  -webkit-text-size-adjust: 100%;
+  background: var(--bg); color: var(--ink);
+  font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", sans-serif;
+  -webkit-user-select: none; user-select: none; -webkit-text-size-adjust: 100%;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
-button {
-  font: inherit; color: inherit; border: 0; cursor: pointer;
-  touch-action: manipulation;
-}
-.app { display: flex; flex-direction: column; height: 100%; padding: 10px 12px 12px; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
+button:active { opacity: .65; }
+input { font: inherit; -webkit-user-select: text; user-select: text; }
 
-/* ── 上部：文の表示と発声 ── */
-.top {
-  display: flex; gap: 8px; align-items: stretch;
-  background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
-  padding: 8px;
-}
-.sentence {
-  flex: 1; min-height: 64px; display: flex; align-items: center;
-  font-size: 26px; font-weight: 700; line-height: 1.25; padding: 0 8px;
-  word-break: break-all;
-}
-.sentence.empty { color: var(--muted); font-weight: 400; font-size: 18px; }
-.btn-speak {
-  background: var(--accent); color: var(--accent-ink);
-  font-size: 22px; font-weight: 700; border-radius: 12px; padding: 0 26px;
-  min-width: 120px;
-}
-.btn-speak:active { opacity: .75; }
-.btn-side {
-  background: var(--chip); border-radius: 12px; padding: 0 12px;
-  font-size: 15px; min-width: 64px;
-}
-.btn-side:active { opacity: .7; }
+.app { display: flex; flex-direction: column; gap: 8px; height: 100%; padding: 8px 10px 10px; }
 
-/* ── 即時フレーズ ── */
-.quick { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-.quick button {
-  flex: 1 1 0; min-width: 110px; min-height: 52px; border-radius: 12px;
-  background: var(--quick); color: #fff; font-size: 19px; font-weight: 700;
+/* ── 上部 ── */
+.top { display: flex; gap: 6px; }
+.last {
+  flex: 1; min-width: 0; min-height: 52px; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 12px; padding: 4px 12px; text-align: left;
+  display: flex; align-items: center; font-size: 22px; font-weight: 700; line-height: 1.2;
+  overflow: hidden; word-break: break-all;
 }
-.quick button:active { opacity: .75; }
-@media (max-width: 900px) { .quick button { min-width: 0; font-size: 16px; white-space: nowrap; padding: 0 2px; } }
+.last.empty { color: var(--muted); font-weight: 400; font-size: 15px; }
+.iconbtn {
+  background: var(--chip); border-radius: 12px; min-width: 60px; padding: 0 10px;
+  font-size: 15px; font-weight: 600; line-height: 1.2;
+}
+.free { display: flex; gap: 6px; }
+.free input {
+  flex: 1; min-width: 0; font-size: 18px; padding: 10px 12px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+}
+.free button {
+  background: var(--accent); color: var(--accent-ink); border-radius: 12px;
+  padding: 0 22px; font-size: 18px; font-weight: 700;
+}
 
 /* ── 本体 ── */
-.main { flex: 1; display: grid; gap: 10px; margin-top: 10px; min-height: 0; grid-template-columns: 1fr; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-@media (orientation: landscape) and (min-width: 700px) {
-  .main { grid-template-columns: 5fr 6fr; overflow: hidden; }
-  .col { overflow-y: auto; -webkit-overflow-scrolling: touch; }
-}
-.col { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
-.card {
-  background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px;
-}
-.card h2 {
-  margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: .05em;
-  display: flex; justify-content: space-between; align-items: center;
-}
+.main { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: grid; gap: 8px; align-content: start; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 8px; }
+.card h2 { margin: 0 0 6px 2px; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .05em; }
 .grid { display: grid; gap: 6px; }
-.g5 { grid-template-columns: repeat(5, 1fr); }
-.g4 { grid-template-columns: repeat(4, 1fr); }
-.g3 { grid-template-columns: repeat(3, 1fr); }
-.g8 { grid-template-columns: repeat(8, 1fr); }
-.chip {
-  background: var(--chip); border-radius: 10px; min-height: 50px; padding: 4px 6px;
-  font-size: 18px; font-weight: 600; line-height: 1.2;
+.key {
+  border-radius: 10px; min-height: 48px; padding: 2px; font-size: 18px; font-weight: 600; line-height: 1.15;
+  background: var(--chip); white-space: nowrap;
 }
-.chip.small { font-size: 16px; min-height: 46px; }
-#parts .chip { font-size: 17px; white-space: nowrap; padding: 4px 2px; letter-spacing: -.02em; }
-.chip.on { background: var(--sel); color: var(--sel-ink); }
-.chip:disabled { opacity: .35; }
-.chip:active { opacity: .7; }
+.parts { grid-template-columns: repeat(4, 1fr); }
+.parts .key { background: var(--part); }
+.parts .name { font-size: 17px; }
+.parts .sub { font-size: 16px; min-height: 44px; }
+.parts .sub small { font-size: 11px; color: var(--muted); display: block; font-weight: 400; }
+.parts .all { grid-column: 1 / -1; }
 
-/* 小節キーパッド */
-.posrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-@media (orientation: landscape) and (min-width: 700px) { .posrow { grid-template-columns: 1fr; } }
-@media (orientation: landscape) and (min-width: 1150px) { .posrow { grid-template-columns: 1fr 1fr; } }
-/* 高さの低い横画面（Androidタブレット＋ブラウザのバーなど）向けに詰める */
-@media (orientation: landscape) and (max-height: 720px) {
-  .app { padding: 6px 10px 8px; }
-  .top { padding: 6px; }
-  .sentence { min-height: 48px; font-size: 22px; }
-  .quick { margin-top: 6px; }
-  .quick button { min-height: 44px; font-size: 17px; }
-  .main { margin-top: 6px; gap: 8px; }
-  .col { gap: 8px; }
-  .card { padding: 8px; }
-  .card h2 { margin-bottom: 6px; }
-  .chip, .chip.small, .keypad .chip, .instr .chip { min-height: 42px; }
-  .measure-disp { height: 42px; font-size: 21px; }
-  .tabs button { min-height: 36px; }
-  .free input { padding: 7px 10px; }
+.mdisp {
+  height: 52px; border-radius: 10px; background: var(--chip); margin-bottom: 6px;
+  display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
-.measure-disp {
-  height: 50px; border-radius: 10px; background: var(--chip); margin-bottom: 6px;
-  display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700;
-}
-.measure-disp.on { background: var(--sel); color: var(--sel-ink); }
-.keypad { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
-.keypad .chip { font-size: 22px; min-height: 48px; }
-.suffix { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.mdisp span { font-size: 16px; font-weight: 600; color: var(--muted); margin-left: 6px; }
+.keypad { grid-template-columns: repeat(6, 1fr); }
+.keypad .key { font-size: 22px; }
+.mbtns { grid-template-columns: 1fr 1fr; margin-top: 6px; }
+.mbtns .key { background: var(--accent); color: var(--accent-ink); font-size: 19px; font-weight: 700; min-height: 52px; }
+.mbtns .key:disabled { opacity: .4; }
+.marks { grid-template-columns: repeat(8, 1fr); }
+.marks .key { background: var(--mark); font-size: 19px; min-height: 46px; }
 
-/* 指示タブ */
-.tabs { display: flex; gap: 6px; margin-bottom: 8px; }
-.tabs button {
-  flex: 1; min-height: 42px; border-radius: 10px; background: transparent;
-  border: 1px solid var(--line); font-size: 16px; font-weight: 600; color: var(--muted);
+/* タブレット横：2列 */
+@media (orientation: landscape) and (min-width: 700px) {
+  .main { grid-template-columns: 1fr 1fr; overflow: hidden; }
+  .colA, .colB { display: grid; gap: 8px; align-content: start; min-height: 0; overflow-y: auto; }
 }
-.tabs button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.instr { grid-template-columns: repeat(3, 1fr); }
-.instr .chip { min-height: 56px; font-size: 18px; }
-.chip .del { display: none; }
-.editing .chip .del {
-  display: inline-block; margin-left: 6px; color: var(--danger); font-weight: 800;
+/* 大きめのタブレット横：ボタンを大きく */
+@media (orientation: landscape) and (min-width: 1000px) and (min-height: 600px) {
+  .last { font-size: 28px; min-height: 60px; }
+  .key { min-height: 64px; font-size: 22px; }
+  .parts .name { font-size: 22px; }
+  .parts .sub { min-height: 60px; font-size: 22px; }
+  .parts .sub small { font-size: 12px; }
+  .marks .key { min-height: 64px; font-size: 24px; }
+  .mdisp { height: 68px; font-size: 38px; }
+  .keypad { grid-template-columns: repeat(4, 1fr); }
+  .keypad .key { min-height: 72px; font-size: 30px; }
+  .mbtns .key { min-height: 72px; font-size: 24px; }
+}
+@media not all and (orientation: landscape) and (min-width: 700px) {
+  .colA, .colB { display: contents; }
+}
+/* 狭いスマホ */
+@media (max-width: 380px) {
+  .key { min-height: 44px; font-size: 16px; }
+  .parts .name { font-size: 14px; }
+  .keypad .key { font-size: 20px; }
+  .marks .key { font-size: 16px; min-height: 42px; }
+  .free button { padding: 0 16px; }
 }
 
-.free { display: flex; gap: 6px; margin-top: 8px; }
-.free input {
-  flex: 1; min-width: 0; font: inherit; font-size: 18px; padding: 10px 12px; border-radius: 10px;
-  border: 1px solid var(--line); background: var(--bg); color: var(--ink);
-  -webkit-user-select: text; user-select: text;
-}
-.free button { background: var(--chip); border-radius: 10px; padding: 0 14px; font-size: 16px; font-weight: 600; }
-.linkbtn { background: none; color: var(--accent); font-size: 13px; padding: 2px 4px; }
-
-/* 大きく表示 */
+/* ── 全画面表示 ── */
 .overlay {
-  position: fixed; inset: 0; background: var(--bg); z-index: 20;
-  display: none; align-items: center; justify-content: center; padding: 40px; text-align: center;
+  position: fixed; inset: 0; background: var(--bg); z-index: 20; display: none;
+  align-items: center; justify-content: center; padding: 30px; text-align: center;
 }
 .overlay.show { display: flex; }
-.overlay div { font-size: 9vw; font-weight: 800; line-height: 1.3; word-break: break-all; }
-.overlay small { position: absolute; bottom: 24px; left: 0; right: 0; color: var(--muted); font-size: 15px; }
+.overlay div { font-size: 10vw; font-weight: 800; line-height: 1.3; word-break: break-all; }
+.overlay small { position: absolute; bottom: 20px; left: 0; right: 0; color: var(--muted); font-size: 14px; }
 
-/* 設定 */
-.sheet {
-  position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 30; display: none;
-  align-items: center; justify-content: center; padding: 16px;
+/* ── その他（奥の画面） ── */
+.drawer {
+  position: fixed; inset: 0; z-index: 30; background: var(--bg); display: none; flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
-.sheet.show { display: flex; }
-.sheet .box {
-  background: var(--panel); border-radius: 16px; padding: 20px; width: 100%; max-width: 520px;
+.drawer.show { display: flex; }
+.dhead { display: flex; gap: 6px; padding: 8px 10px; align-items: center; }
+.dhead h3 { flex: 1; margin: 0 4px; font-size: 18px; }
+.tabs { display: flex; gap: 6px; padding: 0 10px 8px; overflow-x: auto; }
+.tabs button {
+  flex: 1 0 auto; min-height: 40px; padding: 0 12px; border-radius: 10px; background: transparent;
+  border: 1px solid var(--line); font-size: 15px; font-weight: 600; color: var(--muted);
 }
-.sheet h3 { margin: 0 0 14px; font-size: 20px; }
-.sheet label { display: block; margin: 14px 0 6px; font-size: 15px; color: var(--muted); }
-.sheet select, .sheet input[type=range] { width: 100%; font-size: 17px; }
-.sheet select { padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
-.sheet .row { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: 17px; }
-.sheet .row input { width: 26px; height: 26px; }
-.sheet .close { margin-top: 20px; width: 100%; min-height: 50px; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-size: 18px; font-weight: 700; }
-.sheet .note { font-size: 13px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+.tabs button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.dbody { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 10px 16px; }
+.dbody h4 { margin: 14px 2px 6px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.phr { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.phr .key { white-space: normal; min-height: 52px; font-size: 17px; padding: 4px 6px; }
+.row { display: flex; gap: 6px; margin-top: 6px; }
+.row input, .row select {
+  flex: 1; min-width: 0; font-size: 17px; padding: 9px 10px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+}
+.row button { background: var(--chip); border-radius: 10px; padding: 0 14px; font-size: 15px; font-weight: 600; min-height: 42px; }
+.row button.primary { background: var(--accent); color: var(--accent-ink); }
+.list { margin-top: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.list .item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-top: 1px solid var(--line); font-size: 16px; }
+.list .item:first-child { border-top: 0; }
+.list .item .w { flex: 1; min-width: 0; word-break: break-all; }
+.list .item .r { color: var(--muted); }
+.list .item button { background: none; color: var(--danger); font-size: 14px; padding: 6px; }
+.list .item button.play { color: var(--accent); }
+.note { font-size: 13px; color: var(--muted); line-height: 1.6; margin: 8px 2px; }
+details summary { font-size: 14px; color: var(--accent); margin-top: 14px; cursor: pointer; }
+.slider { width: 100%; }
 
 .toast {
-  position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%);
+  position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); z-index: 40;
   background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 10px; font-size: 15px;
-  opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 40;
+  opacity: 0; transition: opacity .2s; pointer-events: none;
 }
 .toast.show { opacity: 1; }
 </style>
 </head>
 <body>
 <div class="app">
-
   <div class="top">
-    <div id="sentence" class="sentence empty">パート・場所・指示を選んで「話す」</div>
-    <button class="btn-side" id="btnClear">クリア</button>
-    <button class="btn-side" id="btnBig">大きく<br>表示</button>
-    <button class="btn-speak" id="btnSpeak">話す</button>
+    <button class="last empty" id="last" title="タップで大きく表示">ボタンを押すとすぐに話します</button>
+    <button class="iconbtn" id="btnAgain">もう<br>一度</button>
+    <button class="iconbtn" id="btnMore">その他</button>
   </div>
 
-  <div class="quick" id="quick"></div>
+  <div class="free">
+    <input id="freeText" type="text" placeholder="自由入力" enterkeyhint="send" autocomplete="off">
+    <button id="btnFree">話す</button>
+  </div>
 
   <div class="main">
-    <div class="col">
+    <div class="colA">
       <div class="card">
         <h2>パート</h2>
-        <div class="grid g5" id="parts"></div>
-        <div class="grid g3" id="subs" style="margin-top:6px"></div>
+        <div class="grid parts" id="parts"></div>
       </div>
-
       <div class="card">
-        <h2>場所 <button class="linkbtn" id="btnRepeat">前回をもう一度話す</button></h2>
-        <div class="posrow">
-          <div>
-            <div class="measure-disp" id="measureDisp">― 小節</div>
-            <div class="keypad" id="keypad"></div>
-          </div>
-          <div>
-            <div class="grid g8" id="marks"></div>
-            <div class="suffix" id="suffix"></div>
-          </div>
-        </div>
+        <h2>練習番号</h2>
+        <div class="grid marks" id="marks"></div>
       </div>
     </div>
-
-    <div class="col">
-      <div class="card" style="flex:1">
-        <h2>指示 <span><button class="linkbtn" id="btnEdit" style="display:none">編集</button> <button class="linkbtn" id="btnSettings">設定</button></span></h2>
-        <div class="tabs" id="tabs"></div>
-        <div class="grid instr" id="instr"></div>
-        <div class="free">
-          <input id="freeText" type="text" placeholder="自由入力（キーボード）" enterkeyhint="done">
-          <button id="btnFreeSpeak">話す</button>
-          <button id="btnFreeSave">保存</button>
+    <div class="colB">
+      <div class="card">
+        <h2>小節</h2>
+        <div class="mdisp" id="mdisp">―<span>小節</span></div>
+        <div class="grid keypad" id="keypad"></div>
+        <div class="grid mbtns">
+          <button class="key" id="btnMeasure">小節</button>
+          <button class="key" id="btnMeasureFrom">小節から</button>
         </div>
       </div>
     </div>
@@ -258,88 +213,50 @@ button {
 
 <div class="overlay" id="overlay"><div id="overlayText"></div><small>タップで閉じる</small></div>
 
-<div class="sheet" id="sheet">
-  <div class="box">
-    <h3>設定</h3>
-    <label for="voice">声</label>
-    <select id="voice"></select>
-    <label for="rate">話す速さ <span id="rateVal"></span></label>
-    <input type="range" id="rate" min="0.6" max="1.4" step="0.05">
-    <div class="row"><span>話す前に合図音を鳴らす</span><input type="checkbox" id="chime"></div>
-    <div class="row"><span>話したあと選択をクリア</span><input type="checkbox" id="autoClear"></div>
-    <button class="btn-side" id="btnTest" style="margin-top:16px; min-height:44px; width:100%">試しに話す</button>
-    <p class="note">日本語の声が出ないときは、iPad の「設定 → アクセシビリティ → 読み上げコンテンツ → 声 → 日本語」で声をダウンロードしてください。音量は iPad 本体の音量ボタンで調整します。</p>
-    <button class="close" id="btnClose">閉じる</button>
+<div class="drawer" id="drawer">
+  <div class="dhead">
+    <h3>その他</h3>
+    <button class="iconbtn" id="btnClose" style="min-height:44px">閉じる</button>
   </div>
+  <div class="tabs" id="tabs"></div>
+  <div class="dbody" id="dbody"></div>
 </div>
 
 <div class="toast" id="toast"></div>
 
+<script src="dict.js"></script>
 <script>
 (function () {
   'use strict';
 
   /* ===== データ ===== */
-  var PARTS = [
-    { d: 'ソプラノ', s: 'ソプラノ' },
-    { d: 'アルト', s: 'アルト' },
-    { d: 'テノール', s: 'テノール' },
-    { d: 'ベース', s: 'ベース' },
-    { d: '全員', s: 'みなさん' }
-  ];
-  var SUBS = [
-    { d: '上', s: 'うえ' },
-    { d: '下', s: 'した' },
-    { d: '上下とも', s: 'うえ、した、とも' }
-  ];
+  var PARTS = ['ソプラノ', 'アルト', 'テノール', 'ベース'];
   var MARKS = 'ABCDEFGHIJKLMNOP'.split('');
-  var MARK_KANA = {
-    A: 'エー', B: 'ビー', C: 'シー', D: 'ディー', E: 'イー', F: 'エフ', G: 'ジー', H: 'エイチ',
-    I: 'アイ', J: 'ジェー', K: 'ケー', L: 'エル', M: 'エム', N: 'エヌ', O: 'オー', P: 'ピー'
-  };
-  var SUFFIXES = ['から', 'まで'];
-
-  var QUICK = ['止めてください', 'もう一度', '最初から', 'はい', 'いいえ', 'よくできました'];
-
-  var TABS = [
-    { id: 'dyn', name: '強弱・表情', items: [
-      'もっと大きく', 'もっと小さく', '少し大きく', '少し小さく',
-      'だんだん大きく', 'だんだん小さく', 'やわらかく', 'はっきり',
-      'なめらかに', '軽く', '重く', '明るい声で', '響きをまとめて', '言葉をはっきり', '語尾をていねいに'
-    ]},
-    { id: 'tempo', name: 'テンポ・音程', items: [
-      'もっと速く', 'もっとゆっくり', 'テンポを保って', '走らないで', '遅れないで',
-      '音程に注意', '音程を高めに', '音程を低めに', '音をよく聴いて', 'ハモりを聴いて',
-      '入りをそろえて', '切りをそろえて', 'ブレスの位置に注意', '息をたっぷり', '指揮を見て'
-    ]},
-    { id: 'prog', name: '進行', items: [
-      '歌ってください', '聴いてください', '音取りをします', 'ここを繰り返します',
-      '続けてください', '次の曲に進みます', '通します', '少し休憩します', '水分をとってください',
-      '立ってください', '座ってください', '発声をします', '楽譜を確認してください',
-      '鉛筆で書き込んでください', '今日はここまでです'
-    ]},
-    { id: 'my', name: 'マイフレーズ', items: [] }
+  var PHRASES = [
+    { name: 'よく使う', items: ['止めてください', 'もう一度', '最初から', 'はい', 'いいえ', 'よくできました', 'ありがとう', '少し待ってください'] },
+    { name: '強弱・表情', items: ['もっと大きく', 'もっと小さく', '少し大きく', '少し小さく', 'だんだん大きく', 'だんだん小さく',
+      'やわらかく', 'はっきり', 'なめらかに', '軽く', '重く', '明るい声で', '響きをまとめて', '言葉をはっきり', '語尾をていねいに'] },
+    { name: 'テンポ・音程', items: ['もっと速く', 'もっとゆっくり', 'テンポを保って', '走らないで', '遅れないで',
+      '音程に注意', '音程を高めに', '音程を低めに', '音をよく聴いて', 'ハモりを聴いて', '入りをそろえて', '切りをそろえて',
+      'ブレスの位置に注意', '息をたっぷり', '指揮を見て'] },
+    { name: '進行', items: ['歌ってください', '聴いてください', '音取りをします', 'ここを繰り返します', '続けてください',
+      '次の曲に進みます', '通します', '少し休憩します', '水分をとってください', '立ってください', '座ってください',
+      '発声をします', '楽譜を確認してください', '鉛筆で書き込んでください', '今日はここまでです'] }
   ];
 
-  /* ===== 保存（使えない環境でも動くように） ===== */
+  /* ===== 保存 ===== */
   function load(key, def) {
     try { var v = localStorage.getItem('choir.' + key); return v === null ? def : JSON.parse(v); }
     catch (e) { return def; }
   }
-  function save(key, val) {
-    try { localStorage.setItem('choir.' + key, JSON.stringify(val)); } catch (e) {}
-  }
+  function save(key, val) { try { localStorage.setItem('choir.' + key, JSON.stringify(val)); } catch (e) {} }
 
-  var settings = load('settings', { rate: 1.0, voice: '', chime: true, autoClear: true });
-  TABS[3].items = load('my', []);
-
-  /* ===== 状態 ===== */
-  var st = { part: null, sub: null, measure: '', mark: null, suffix: 'から', instr: null, tab: 'dyn' };
-  var lastSpoken = null;
-  var editing = false;
+  var settings = load('settings', {});
+  if (typeof settings.rate !== 'number') settings.rate = 1.0;
+  var myPhrases = load('my', []);
+  var userDict = load('dict', []);
 
   var $ = function (id) { return document.getElementById(id); };
-
   function mk(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -347,254 +264,248 @@ button {
     return e;
   }
 
-  /* ===== 文の組み立て ===== */
-  function build() {
-    var d = [], s = [];
-    if (st.part !== null) {
-      var p = PARTS[st.part];
-      var sub = st.sub !== null ? SUBS[st.sub] : null;
-      d.push(p.d + (sub ? sub.d : ''));
-      s.push(p.s + (sub ? '、' + sub.s : ''));
-    }
-    var pos = null, posS = null;
-    if (st.measure) { pos = st.measure + '小節'; posS = st.measure + '小節'; }
-    else if (st.mark) { pos = '練習番号' + st.mark; posS = '練習番号、' + MARK_KANA[st.mark]; }
-    if (pos) { d.push(pos + st.suffix); s.push(posS + st.suffix); }
-    if (st.instr) { d.push(st.instr); s.push(st.instr); }
-    return { display: d.join('　'), speak: s.join('、') };
-  }
-
-  /* ===== 描画 ===== */
-  function render() {
-    var b = build();
-    var el = $('sentence');
-    if (b.display) { el.textContent = b.display; el.classList.remove('empty'); }
-    else { el.textContent = 'パート・場所・指示を選んで「話す」'; el.classList.add('empty'); }
-
-    each('#parts .chip', function (c, i) { c.classList.toggle('on', st.part === i); });
-    var subOk = st.part !== null && st.part !== 4;
-    each('#subs .chip', function (c, i) { c.classList.toggle('on', st.sub === i); c.disabled = !subOk; });
-
-    var md = $('measureDisp');
-    md.textContent = (st.measure || '―') + ' 小節';
-    md.classList.toggle('on', !!st.measure);
-    each('#marks .chip', function (c) { c.classList.toggle('on', st.mark === c.dataset.v); });
-    each('#suffix .chip', function (c) { c.classList.toggle('on', st.suffix === c.dataset.v); });
-
-    each('#tabs button', function (c) { c.classList.toggle('on', st.tab === c.dataset.v); });
-    renderInstr();
-  }
-  function each(sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
-
-  function renderInstr() {
-    var box = $('instr');
-    box.innerHTML = '';
-    var tab = TABS.filter(function (t) { return t.id === st.tab; })[0];
-    $('btnEdit').style.display = tab.id === 'my' ? '' : 'none';
-    $('btnEdit').textContent = editing ? '完了' : '編集';
-    box.classList.toggle('editing', editing && tab.id === 'my');
-    if (tab.items.length === 0) {
-      var n = mk('div', null, '下の自由入力で文を入れて「保存」を押すと、ここに追加されます。');
-      n.style.cssText = 'grid-column:1/-1;color:var(--muted);font-size:15px;padding:12px 4px;';
-      box.appendChild(n);
-      return;
-    }
-    tab.items.forEach(function (txt, i) {
-      var c = mk('button', 'chip', txt);
-      if (st.instr === txt) c.classList.add('on');
-      if (tab.id === 'my') c.appendChild(mk('span', 'del', '✕'));
-      c.onclick = function () {
-        if (editing && tab.id === 'my') {
-          tab.items.splice(i, 1); save('my', tab.items); render(); return;
-        }
-        st.instr = st.instr === txt ? null : txt;
-        render();
-      };
-      box.appendChild(c);
-    });
-  }
-
-  /* ===== 初期構築 ===== */
-  QUICK.forEach(function (q) {
-    var b = mk('button', null, q);
-    b.onclick = function () { speak(q, q); };
-    $('quick').appendChild(b);
-  });
-
-  PARTS.forEach(function (p, i) {
-    var b = mk('button', 'chip', p.d);
-    b.onclick = function () {
-      st.part = st.part === i ? null : i;
-      if (st.part === null || st.part === 4) st.sub = null;
-      render();
-    };
-    $('parts').appendChild(b);
-  });
-  SUBS.forEach(function (p, i) {
-    var b = mk('button', 'chip small', p.d);
-    b.onclick = function () { st.sub = st.sub === i ? null : i; render(); };
-    $('subs').appendChild(b);
-  });
-
-  ['1','2','3','4','5','6','7','8','9','0','⌫','C'].forEach(function (k) {
-    var b = mk('button', 'chip', k);
-    b.onclick = function () {
-      if (k === 'C') st.measure = '';
-      else if (k === '⌫') st.measure = st.measure.slice(0, -1);
-      else if (st.measure.length < 3) {
-        if (!(st.measure === '' && k === '0')) st.measure += k;
-      }
-      if (st.measure) st.mark = null;
-      render();
-    };
-    $('keypad').appendChild(b);
-  });
-  MARKS.forEach(function (m) {
-    var b = mk('button', 'chip small', m);
-    b.dataset.v = m;
-    b.onclick = function () {
-      st.mark = st.mark === m ? null : m;
-      if (st.mark) st.measure = '';
-      render();
-    };
-    $('marks').appendChild(b);
-  });
-  SUFFIXES.forEach(function (sfx) {
-    var b = mk('button', 'chip small', sfx);
-    b.dataset.v = sfx;
-    b.onclick = function () { st.suffix = sfx; render(); };
-    $('suffix').appendChild(b);
-  });
-  TABS.forEach(function (t) {
-    var b = mk('button', null, t.name);
-    b.dataset.v = t.id;
-    b.onclick = function () { st.tab = t.id; editing = false; render(); };
-    $('tabs').appendChild(b);
-  });
-
   /* ===== 音声 ===== */
   var synth = window.speechSynthesis;
   var voices = [];
   function loadVoices() {
     if (!synth) return;
     voices = synth.getVoices().filter(function (v) { return /^ja/i.test(v.lang); });
-    var sel = $('voice');
-    sel.innerHTML = '';
-    if (voices.length === 0) {
-      sel.appendChild(mk('option', null, '（日本語の声が見つかりません）'));
-      return;
-    }
-    voices.forEach(function (v) {
-      var o = mk('option', null, v.name);
-      o.value = v.voiceURI;
-      if (v.voiceURI === settings.voice) o.selected = true;
-      sel.appendChild(o);
-    });
   }
   if (synth) {
     loadVoices();
     if ('onvoiceschanged' in synth) synth.onvoiceschanged = loadVoices;
   }
 
-  var actx = null;
-  function chime(cb) {
-    try {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!actx) actx = new AC();
-      if (actx.state === 'suspended') actx.resume();
-      var t = actx.currentTime;
-      [880, 1318.5].forEach(function (f, i) {
-        var o = actx.createOscillator(), g = actx.createGain();
-        o.type = 'sine'; o.frequency.value = f;
-        g.gain.setValueAtTime(0.0001, t + i * 0.18);
-        g.gain.exponentialRampToValueAtTime(0.5, t + i * 0.18 + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.18 + 0.35);
-        o.connect(g); g.connect(actx.destination);
-        o.start(t + i * 0.18); o.stop(t + i * 0.18 + 0.4);
-      });
-      setTimeout(cb, 520);
-    } catch (e) { cb(); }
-  }
-
-  function speak(text, display) {
+  var last = '';
+  function speak(text) {
+    text = String(text || '').trim();
     if (!text) { toast('話す内容がありません'); return; }
-    lastSpoken = { text: text, display: display || text };
-    $('overlayText').textContent = lastSpoken.display;
+    last = text;
+    var el = $('last');
+    el.textContent = text; el.classList.remove('empty');
+    $('overlayText').textContent = text;
     if (!synth) { toast('この端末は音声合成に対応していません'); return; }
     synth.cancel();
-    var u = new SpeechSynthesisUtterance(text);
+    var u = new SpeechSynthesisUtterance(SpeechDict.apply(text, userDict));
     u.lang = 'ja-JP';
     u.rate = settings.rate;
-    u.volume = 1;
     var v = voices.filter(function (x) { return x.voiceURI === settings.voice; })[0] || voices[0];
     if (v) u.voice = v;
-    if (settings.chime) chime(function () { synth.speak(u); });
-    else synth.speak(u);
+    synth.speak(u);
   }
 
-  $('btnSpeak').onclick = function () {
-    var b = build();
-    if (!b.speak) { toast('項目を選んでください'); return; }
-    speak(b.speak, b.display);
-    if (settings.autoClear) {
-      st.part = st.sub = st.mark = st.instr = null; st.measure = ''; st.suffix = 'から';
-      render();
-    }
-  };
-  $('btnClear').onclick = function () {
-    st.part = st.sub = st.mark = st.instr = null; st.measure = ''; st.suffix = 'から';
-    if (synth) synth.cancel();
-    render();
-  };
-  $('btnRepeat').onclick = function () {
-    if (lastSpoken) speak(lastSpoken.text, lastSpoken.display);
-    else toast('まだ何も話していません');
-  };
-  $('btnBig').onclick = function () {
-    var b = build();
-    var txt = b.display || (lastSpoken && lastSpoken.display) || '';
-    if (!txt) { toast('表示する内容がありません'); return; }
-    $('overlayText').textContent = txt;
-    $('overlay').classList.add('show');
-  };
+  /* ===== パート ===== */
+  var partsBox = $('parts');
+  PARTS.forEach(function (p) {
+    var b = mk('button', 'key name', p);
+    b.onclick = function () { speak(p); };
+    partsBox.appendChild(b);
+  });
+  ['上', '下'].forEach(function (s) {
+    PARTS.forEach(function (p) {
+      var b = mk('button', 'key sub');
+      b.appendChild(mk('small', null, p));
+      b.appendChild(document.createTextNode(s));
+      b.onclick = function () { speak(p + s); };
+      partsBox.appendChild(b);
+    });
+  });
+  var all = mk('button', 'key all', '全員');
+  all.onclick = function () { speak('全員'); };
+  partsBox.appendChild(all);
+
+  /* ===== 練習番号 ===== */
+  MARKS.forEach(function (m) {
+    var b = mk('button', 'key', m);
+    b.onclick = function () { speak('練習番号' + m); };
+    $('marks').appendChild(b);
+  });
+
+  /* ===== 小節 ===== */
+  var measure = '', fresh = false;
+  function renderMeasure() {
+    $('mdisp').innerHTML = '';
+    $('mdisp').appendChild(document.createTextNode(measure || '―'));
+    $('mdisp').appendChild(mk('span', null, '小節'));
+    $('btnMeasure').disabled = $('btnMeasureFrom').disabled = !measure;
+  }
+  ['1','2','3','4','5','6','7','8','9','0','⌫','C'].forEach(function (k) {
+    var b = mk('button', 'key', k);
+    b.onclick = function () {
+      if (k === 'C') { measure = ''; }
+      else if (k === '⌫') { measure = fresh ? '' : measure.slice(0, -1); }
+      else {
+        if (fresh) measure = '';
+        if (measure.length < 3 && !(measure === '' && k === '0')) measure += k;
+      }
+      fresh = false;
+      renderMeasure();
+    };
+    $('keypad').appendChild(b);
+  });
+  $('btnMeasure').onclick = function () { if (measure) { speak(measure + '小節'); fresh = true; } };
+  $('btnMeasureFrom').onclick = function () { if (measure) { speak(measure + '小節から'); fresh = true; } };
+  renderMeasure();
+
+  /* ===== 上部 ===== */
+  $('btnFree').onclick = function () { speak($('freeText').value); };
+  $('freeText').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); speak(this.value); }
+  });
+  $('btnAgain').onclick = function () { if (last) speak(last); else toast('まだ何も話していません'); };
+  $('last').onclick = function () { if (last) $('overlay').classList.add('show'); };
   $('overlay').onclick = function () { this.classList.remove('show'); };
 
-  /* 自由入力 */
-  $('btnFreeSpeak').onclick = function () {
-    var t = $('freeText').value.trim();
-    speak(t, t);
-    $('freeText').blur();
-  };
-  $('btnFreeSave').onclick = function () {
-    var t = $('freeText').value.trim();
-    if (!t) { toast('文を入力してください'); return; }
-    var my = TABS[3].items;
-    if (my.indexOf(t) === -1) { my.push(t); save('my', my); }
-    $('freeText').value = '';
-    $('freeText').blur();
-    st.tab = 'my';
-    render();
-    toast('マイフレーズに保存しました');
-  };
-  $('freeText').addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') { e.preventDefault(); $('btnFreeSpeak').onclick(); }
+  /* ===== その他 ===== */
+  var TABS = [
+    { id: 'phr', name: 'フレーズ' },
+    { id: 'my', name: 'マイフレーズ' },
+    { id: 'dict', name: '読み辞書' },
+    { id: 'set', name: '設定' }
+  ];
+  var curTab = 'phr';
+  TABS.forEach(function (t) {
+    var b = mk('button', null, t.name);
+    b.dataset.v = t.id;
+    b.onclick = function () { curTab = t.id; renderDrawer(); };
+    $('tabs').appendChild(b);
   });
-  $('btnEdit').onclick = function () { editing = !editing; render(); };
+  $('btnMore').onclick = function () { $('drawer').classList.add('show'); renderDrawer(); };
+  $('btnClose').onclick = function () { $('drawer').classList.remove('show'); };
 
-  /* 設定 */
-  function syncSettingsUI() {
-    $('rate').value = settings.rate;
-    $('rateVal').textContent = '×' + Number(settings.rate).toFixed(2);
-    $('chime').checked = settings.chime;
-    $('autoClear').checked = settings.autoClear;
+  function phraseGrid(items, box) {
+    var g = mk('div', 'grid phr');
+    items.forEach(function (t) {
+      var b = mk('button', 'key', t);
+      b.onclick = function () { speak(t); };
+      g.appendChild(b);
+    });
+    box.appendChild(g);
   }
-  $('btnSettings').onclick = function () { loadVoices(); syncSettingsUI(); $('sheet').classList.add('show'); };
-  $('btnClose').onclick = function () { $('sheet').classList.remove('show'); };
-  $('rate').oninput = function () { settings.rate = parseFloat(this.value); syncSettingsUI(); save('settings', settings); };
-  $('voice').onchange = function () { settings.voice = this.value; save('settings', settings); };
-  $('chime').onchange = function () { settings.chime = this.checked; save('settings', settings); };
-  $('autoClear').onchange = function () { settings.autoClear = this.checked; save('settings', settings); };
-  $('btnTest').onclick = function () { speak('ソプラノ、うえ、23小節から、もっと大きく', ''); };
+  function inputRow(box, ph1, ph2, btn, onAdd) {
+    var r = mk('div', 'row');
+    var a = mk('input'); a.placeholder = ph1; a.type = 'text';
+    r.appendChild(a);
+    var b2 = null;
+    if (ph2) { b2 = mk('input'); b2.placeholder = ph2; b2.type = 'text'; r.appendChild(b2); }
+    var b = mk('button', 'primary', btn);
+    b.onclick = function () { onAdd(a, b2); };
+    r.appendChild(b);
+    box.appendChild(r);
+  }
+
+  function renderDrawer() {
+    Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
+      b.classList.toggle('on', b.dataset.v === curTab);
+    });
+    var box = $('dbody');
+    box.innerHTML = '';
+
+    if (curTab === 'phr') {
+      PHRASES.forEach(function (g) { box.appendChild(mk('h4', null, g.name)); phraseGrid(g.items, box); });
+    }
+
+    if (curTab === 'my') {
+      inputRow(box, '追加する文', null, '追加', function (a) {
+        var t = a.value.trim();
+        if (!t) return;
+        if (myPhrases.indexOf(t) === -1) { myPhrases.push(t); save('my', myPhrases); }
+        renderDrawer();
+      });
+      if (!myPhrases.length) box.appendChild(mk('p', 'note', 'よく使う文を追加しておくと、ここからワンタップで話せます。'));
+      else {
+        box.appendChild(mk('h4', null, 'タップで話す'));
+        phraseGrid(myPhrases, box);
+        var list = mk('div', 'list');
+        myPhrases.forEach(function (t, i) {
+          var it = mk('div', 'item');
+          it.appendChild(mk('span', 'w', t));
+          var del = mk('button', null, '削除');
+          del.onclick = function () { myPhrases.splice(i, 1); save('my', myPhrases); renderDrawer(); };
+          it.appendChild(del);
+          list.appendChild(it);
+        });
+        box.appendChild(mk('h4', null, '編集'));
+        box.appendChild(list);
+      }
+    }
+
+    if (curTab === 'dict') {
+      box.appendChild(mk('p', 'note', '読み間違える言葉を「表記」と「読み（ひらがな・カタカナ）」で登録します。画面の表示はそのままで、声だけが読みに置き換わります。'));
+      inputRow(box, '表記（例：Div.）', '読み（例：ディヴィジ）', '登録', function (a, b) {
+        var w = a.value.trim(), r = b.value.trim();
+        if (!w || !r) { toast('表記と読みを入れてください'); return; }
+        userDict = userDict.filter(function (p) { return p[0] !== w; });
+        userDict.push([w, r]); save('dict', userDict);
+        renderDrawer();
+        toast('登録しました');
+      });
+      inputRow(box, '試しに読ませる文（例：四分音符で ff）', null, '話す', function (a) { speak(a.value); });
+      if (userDict.length) {
+        box.appendChild(mk('h4', null, '登録した言葉'));
+        var list = mk('div', 'list');
+        userDict.forEach(function (p, i) {
+          var it = mk('div', 'item');
+          var w = mk('span', 'w', p[0] + ' → ');
+          w.appendChild(mk('span', 'r', p[1]));
+          it.appendChild(w);
+          var play = mk('button', 'play', '試す');
+          play.onclick = function () { speak(p[0]); };
+          it.appendChild(play);
+          var del = mk('button', null, '削除');
+          del.onclick = function () { userDict.splice(i, 1); save('dict', userDict); renderDrawer(); };
+          it.appendChild(del);
+          list.appendChild(it);
+        });
+        box.appendChild(list);
+      }
+      var det = mk('details');
+      det.appendChild(mk('summary', null, '組み込みの辞書（' + SpeechDict.builtin.length + '語）'));
+      var bl = mk('div', 'list');
+      SpeechDict.builtin.forEach(function (p) {
+        var it = mk('div', 'item');
+        var w = mk('span', 'w', p[0] + ' → ');
+        w.appendChild(mk('span', 'r', p[1]));
+        it.appendChild(w);
+        bl.appendChild(it);
+      });
+      det.appendChild(bl);
+      box.appendChild(det);
+    }
+
+    if (curTab === 'set') {
+      loadVoices();
+      box.appendChild(mk('h4', null, '声'));
+      var r1 = mk('div', 'row');
+      var sel = mk('select');
+      if (!voices.length) sel.appendChild(mk('option', null, '（日本語の声が見つかりません）'));
+      voices.forEach(function (v) {
+        var o = mk('option', null, v.name);
+        o.value = v.voiceURI;
+        if (v.voiceURI === settings.voice) o.selected = true;
+        sel.appendChild(o);
+      });
+      sel.onchange = function () { settings.voice = this.value; save('settings', settings); };
+      r1.appendChild(sel);
+      box.appendChild(r1);
+
+      var rh = mk('h4', null, '話す速さ ×' + settings.rate.toFixed(2));
+      box.appendChild(rh);
+      var rg = mk('input', 'slider');
+      rg.type = 'range'; rg.min = '0.6'; rg.max = '1.6'; rg.step = '0.05'; rg.value = settings.rate;
+      rg.oninput = function () { settings.rate = parseFloat(this.value); rh.textContent = '話す速さ ×' + settings.rate.toFixed(2); save('settings', settings); };
+      box.appendChild(rg);
+
+      var r2 = mk('div', 'row');
+      var test = mk('button', 'primary', '試しに話す');
+      test.style.flex = '1';
+      test.onclick = function () { speak('ソプラノ上、23小節から、もっと大きく'); };
+      r2.appendChild(test);
+      box.appendChild(r2);
+
+      box.appendChild(mk('p', 'note', 'オフラインで話すには、端末に日本語の音声データが必要です。Android：設定 → テキスト読み上げ → Google の音声サービス → 音声データをインストール → 日本語。iPhone：設定 → アクセシビリティ → 読み上げコンテンツ → 声 → 日本語。'));
+    }
+  }
 
   var toastTimer;
   function toast(msg) {
@@ -604,7 +515,7 @@ button {
     toastTimer = setTimeout(function () { t.classList.remove('show'); }, 1600);
   }
 
-  /* ダブルタップでの拡大を防ぐ */
+  // ダブルタップでの拡大を防ぐ
   var lastTouch = 0;
   document.addEventListener('touchend', function (e) {
     var now = Date.now();
@@ -612,9 +523,7 @@ button {
     lastTouch = now;
   }, { passive: false });
 
-  render();
-
-  /* オフライン対応 */
+  // オフライン対応
   if ('serviceWorker' in navigator && window.isSecureContext) {
     navigator.serviceWorker.register('sw.js').catch(function () {});
   }

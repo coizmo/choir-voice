@@ -1,6 +1,6 @@
 // 更新したら CACHE の番号を上げる（v1 → v2 …）
-var CACHE = 'choir-voice-v2';
-var FILES = ['./', './index.html', './manifest.json', './icon-180.png', './icon-512.png'];
+var CACHE = 'choir-voice-v3';
+var FILES = ['./', './index.html', './dict.js', './manifest.json', './icon-180.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }));
