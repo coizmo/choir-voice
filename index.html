@@ -71,9 +71,8 @@ input { font: inherit; -webkit-user-select: text; user-select: text; }
 }
 .parts { grid-template-columns: repeat(4, 1fr); }
 .parts .key { background: var(--part); }
-.parts .name { font-size: 17px; }
-.parts .sub { font-size: 16px; min-height: 44px; }
-.parts .sub small { font-size: 11px; color: var(--muted); display: block; font-weight: 400; }
+.parts .key { min-height: 72px; font-size: 26px; }
+.parts .ud { grid-column: span 2; }
 .parts .all { grid-column: 1 / -1; }
 
 .mdisp {
@@ -99,9 +98,7 @@ input { font: inherit; -webkit-user-select: text; user-select: text; }
 @media (orientation: landscape) and (min-width: 1000px) and (min-height: 600px) {
   .last { font-size: 28px; min-height: 60px; }
   .key { min-height: 64px; font-size: 22px; }
-  .parts .name { font-size: 22px; }
-  .parts .sub { min-height: 60px; font-size: 22px; }
-  .parts .sub small { font-size: 12px; }
+  .parts .key { min-height: 96px; font-size: 33px; }
   .marks .key { min-height: 64px; font-size: 24px; }
   .mdisp { height: 68px; font-size: 38px; }
   .keypad { grid-template-columns: repeat(4, 1fr); }
@@ -114,7 +111,7 @@ input { font: inherit; -webkit-user-select: text; user-select: text; }
 /* 狭いスマホ */
 @media (max-width: 380px) {
   .key { min-height: 44px; font-size: 16px; }
-  .parts .name { font-size: 14px; }
+  .parts .key { min-height: 66px; font-size: 21px; }
   .keypad .key { font-size: 20px; }
   .marks .key { font-size: 16px; min-height: 42px; }
   .free button { padding: 0 16px; }
@@ -277,7 +274,7 @@ details summary { font-size: 14px; color: var(--accent); margin-top: 14px; curso
   }
 
   var last = '';
-  function speak(text) {
+  function speak(text, reading) {
     text = String(text || '').trim();
     if (!text) { toast('話す内容がありません'); return; }
     last = text;
@@ -286,7 +283,7 @@ details summary { font-size: 14px; color: var(--accent); margin-top: 14px; curso
     $('overlayText').textContent = text;
     if (!synth) { toast('この端末は音声合成に対応していません'); return; }
     synth.cancel();
-    var u = new SpeechSynthesisUtterance(SpeechDict.apply(text, userDict));
+    var u = new SpeechSynthesisUtterance(SpeechDict.apply(reading || text, userDict));
     u.lang = 'ja-JP';
     u.rate = settings.rate;
     var v = voices.filter(function (x) { return x.voiceURI === settings.voice; })[0] || voices[0];
@@ -301,14 +298,11 @@ details summary { font-size: 14px; color: var(--accent); margin-top: 14px; curso
     b.onclick = function () { speak(p); };
     partsBox.appendChild(b);
   });
-  ['上', '下'].forEach(function (s) {
-    PARTS.forEach(function (p) {
-      var b = mk('button', 'key sub');
-      b.appendChild(mk('small', null, p));
-      b.appendChild(document.createTextNode(s));
-      b.onclick = function () { speak(p + s); };
-      partsBox.appendChild(b);
-    });
+  // 上＝ソプラノ・アルトの下、下＝テノール・ベースの下
+  [['上', 'うえ'], ['下', 'した']].forEach(function (s) {
+    var b = mk('button', 'key ud', s[0]);
+    b.onclick = function () { speak(s[0], s[1]); };
+    partsBox.appendChild(b);
   });
   var all = mk('button', 'key all', '全員');
   all.onclick = function () { speak('全員'); };
